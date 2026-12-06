@@ -1,0 +1,98 @@
+:root {
+  color: #17233c;
+  background: #f3f6fb;
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+.workspace-layout { min-height: 100vh; }
+.workspace-layout .workspace-header {
+  height: 62px;
+  padding: 0 24px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.header-content {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.workspace-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #17233c;
+  font-size: 17px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  line-height: 1;
+  border-radius: 9px;
+  color: #fff;
+  background: #2156d9;
+  font-size: 11px;
+  letter-spacing: .04em;
+}
+.workspace-content { margin: 24px; }
+.page-shell { width: 100%; max-width: 1120px; margin: 0 auto; }
+.page-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.page-heading h2.ant-typography { margin: 0; font-size: clamp(23px, 3vw, 29px); }
+.page-shell > .ant-tabs > .ant-tabs-nav { margin: 12px 0 16px; }
+.page-shell .ant-card { border-color: #dfe6f1; }
+.page-shell .ant-card-head { border-bottom-color: #e8edf4; }
+.page-shell .ant-table-thead > tr > th { background: #f1f5f9; color: #475569; }
+.page-shell .ant-table-cell, .fit-checks, .preserve-lines { overflow-wrap: anywhere; }
+.page-shell .ant-form-item-label > label { font-weight: 600; }
+:where(.page-shell, .workspace-header, .ant-drawer, .ant-modal) :focus-visible {
+  outline: 3px solid #6590ed;
+  outline-offset: 2px;
+}
+.discovery-card { margin-bottom: 14px; }
+.discovery-grid, .two-fields { display: grid; gap: 0 16px; }
+.discovery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.two-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.discovery-actions, .applied-filters, .mail-toolbar { display: flex; align-items: center; gap: 10px; }
+.discovery-actions, .applied-filters { flex-wrap: wrap; }
+.applied-filters { justify-content: space-between; margin-bottom: 10px; }
+.applied-filters .ant-tag { white-space: normal; overflow-wrap: anywhere; }
+.mail-toolbar { justify-content: space-between; flex-wrap: wrap; margin-bottom: 8px; }
+.mail-toolbar .ant-tabs-nav { margin-bottom: 0; }
+.advanced-options { margin-top: 10px; }
+.advanced-options .ant-collapse-header { padding-inline: 0; }
+.advanced-options .ant-collapse-body { padding: 0; }
+.advanced-panel { margin: 8px 0; padding: 16px; border-radius: 8px; background: #f4f7fc; }
+.advanced-panel h5.ant-typography:not(:first-child) { margin-top: 12px; }
+.advanced-panel .last-field { margin-bottom: 6px; }
+.full-width { width: 100%; }
+.section-notice { margin-bottom: 14px; }
+.inline-notice { margin-top: 12px; }
+.ant-btn.plain-link { height: auto; min-height: 30px; padding: 0; }
+.prospect-company { text-align: left; white-space: normal; max-width: 100%; font-weight: 650; }
+.fit-score { font-variant-numeric: tabular-nums; font-weight: 650; }
+.drawer-section { margin-top: 20px; }
+.fit-checks { display: grid; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.fit-checks li { padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; }
+.fit-check-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.fit-check-heading .ant-tag { margin-inline-end: 0; }
+.fit-checks blockquote { margin: 4px 0 0; color: #475569; }
+.fit-summary { margin-top: 12px; padding: 12px; border-radius: 8px; background: #f4f7fc; }
+.fit-summary ul { padding-inline-start: 19px; margin-bottom: 0; }
+.fit-summary .ant-typography:last-child { margin-bottom: 0; }
+.preserve-lines { white-space: pre-wrap; }
+.mail-body { padding: 12px; border-radius: 8px; background: #f4f7fc; }
+.not-found { padding: 32px; }
+@media (max-width: 680px) {
+  .workspace-layout .workspace-header { padding: 0 14px; }
+  .workspace-content { margin: 16px 12px; }
+  .discovery-grid, .two-fields { grid-template-columns: 1fr; }
+  .page-shell .ant-card-body { padding: 16px; }
+  .page-shell .ant-card-head { padding-inline: 16px; }
+}

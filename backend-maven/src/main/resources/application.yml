@@ -1,0 +1,15 @@
+server:
+  address: 127.0.0.1
+  port: ${LOOMSCOUT_BACKEND_PORT:8080}
+
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://127.0.0.1:55436/loomscout}
+    username: ${SPRING_DATASOURCE_USERNAME:loomscout}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
