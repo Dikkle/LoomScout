@@ -48,3 +48,9 @@ npm --prefix frontend run build -- --configLoader runner
 - `frontend` 包含潜客页面、搜索筛选和邮件操作。
 - `backend-maven` 包含 Prospecting API、服务、审计及数据库迁移。本地操作记为 `local`。
 - 同级 `LoomScout-source-backup` 保存拆分前的完整源码和发布包版本信息。
+
+## 公开纺织企业目录
+
+[Excel 数据库](data/LoomScout-Real.xlsx) 收录 10 个国家的 23 家企业或门店。来源见每行官网链接。地址为公开营业地点，企业分类为整理摘要，未验证采购意向、邮箱可投递性或营销许可。
+
+使用独立空库启动本分支，Flyway V4 会写入潜客池。已有相同域名或邮箱的记录会跳过。无需导入 Excel，修改 Excel 不会自动同步。此版本不创建邮件或发送任务。输入国家后选择「筛选已有潜客」即可使用本地数据。
