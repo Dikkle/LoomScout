@@ -587,6 +587,9 @@ export default function ProspectsPage() {
     {providerError && <Alert className="section-notice" showIcon type="error"
       message={bi("无法读取服务状态，请刷新重试。", "Unable to load service status. Refresh to try again.")} />}
     <Tabs activeKey={activeTab} onChange={setActiveTab} items={[
+      { key: "directory", label: bi("纺织客户库", "Textile directory"), children:
+        <iframe title={bi("纺织客户库", "Textile directory")} src={zh ? "/directory.html" : "/directory.html?lang=en"}
+          style={{ width: "100%", height: "85vh", border: 0 }} /> },
       { key: "pool", label: bi("潜客", "Prospects"), children: poolTab },
       { key: "email", label: bi("邮件与回复", "Email & replies"), children: mailTab },
     ]} />
