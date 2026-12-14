@@ -48,3 +48,9 @@ npm --prefix frontend run build -- --configLoader runner
 - `frontend` 包含潜客页面、搜索筛选和邮件操作。
 - `backend-maven` 包含 Prospecting API、服务、审计及数据库迁移。本地操作记为 `local`。
 - 同级 `LoomScout-source-backup` 保存拆分前的完整源码和发布包版本信息。
+
+## 课堂演示数据库
+
+此分支首次启动时由 Flyway 执行 V3，导入工作簿中的 30 家虚构公司、1 封草稿、9 封历史发件和 4 封回复。两个禁发地址写入禁发名单。所有邮箱均使用 .example 域名，历史发件为模拟记录，导入不会发送邮件。日期按 UTC 零点保存。
+
+建议使用独立的空数据库演示。若已有相同域名或邮箱，跳过该公司及其样例邮件，保留已有记录。切回旧版时请使用原数据库。
