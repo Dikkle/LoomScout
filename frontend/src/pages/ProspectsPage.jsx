@@ -1,17 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Alert, App, Button, Card, Checkbox, Collapse, Descriptions, Drawer, Empty, Form,
+  Alert, App, AutoComplete, Button, Card, Checkbox, Collapse, Descriptions, Drawer, Empty, Form,
   Input, InputNumber, Modal, Popconfirm, Select, Space, Switch, Table, Tabs, Tag, Typography,
 } from "antd";
 import { FilterOutlined, MailOutlined, ReloadOutlined, SearchOutlined, SyncOutlined } from "@ant-design/icons";
 import {
-  createProspectEmail, discoverProspects, enrichProspect, explainProspectFit, generateProspectDraft,
+  importTextileDirectory, createProspectEmail, discoverProspects, enrichProspect, explainProspectFit, generateProspectDraft,
   getProspectProviderStatus, listProspectEmails, listProspects, queueProspectEmail, rankProspects,
   setProspectStatus, suppressProspect, syncProspectInbox,
 } from "../api/prospects";
 import { useI18n } from "../i18n/I18nContext";
 
 const { Title, Text, Paragraph } = Typography;
+const MARKETS = [
+  ["Australia", "澳大利亚"], ["Canada", "加拿大"], ["Germany", "德国"], ["Ireland", "爱尔兰"],
+  ["Netherlands", "荷兰"], ["New Zealand", "新西兰"], ["Singapore", "新加坡"],
+  ["South Africa", "南非"], ["United Kingdom", "英国"], ["United States", "美国"],
+];
 const FIT_FIELDS = { market: "markets", industry: "industries", product: "products" };
 const POOL_DEFAULTS = { page: 0, size: 20 };
 const EMPTY_PAGE = { content: [], totalElements: 0, number: 0, size: 20 };
@@ -157,7 +162,7 @@ function EmailComposer({ prospect, provider, bi, close, saved }) {
   >
     <Form form={form} layout="vertical" initialValues={{
       subject: `Fabric sourcing inquiry for ${prospect.companyName}`,
-      body: `Hi ${prospect.contactName || "there"},\n\nAre you currently sourcing fabrics for an upcoming collection? If you share the materials you need, I can send relevant fabric details for your review.\n\nBest regards`,
+      body: `Hi ${prospect.contactName || prospect.companyName + " team"},\n\nAre you currently sourcing fabrics for an upcoming collection? If you share the materials you need, I can send relevant fabric details for your review.\n\nBest regards`,
       language: "ENGLISH",
       tone: "PROFESSIONAL",
     }}>
@@ -218,6 +223,7 @@ export default function ProspectsPage() {
   const [prospects, setProspects] = useState(EMPTY_PAGE);
   const [poolLoading, setPoolLoading] = useState(true);
   const [poolError, setPoolError] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [discovering, setDiscovering] = useState(false);
   const [searchNotice, setSearchNotice] = useState(null);
   const [activeTab, setActiveTab] = useState("pool");
@@ -249,7 +255,7 @@ export default function ProspectsPage() {
     setPoolError(false);
     try {
       const { page, size, keyword, status, criteria, matchesOnly, allCriteria } = next;
-      const params = { page, size, keyword, status };
+      const params = { page, size, keyword, status, country: next.country };
       const data = criteria
         ? await rankProspects(criteria, { ...params, matchesOnly, allCriteria })
         : await listProspects(params);
@@ -289,10 +295,27 @@ export default function ProspectsPage() {
     setDetail(record);
   }
 
+  async function importDirectory() {
+    setImporting(true);
+    try {
+      const { added } = await importTextileDirectory();
+      message.success(bi(`已新增 ${added} 家企业，重复记录已跳过`, `Added ${added} companies. Duplicates skipped.`));
+      clearFilters();
+    } catch (error) {
+      message.error(error.__friendlyMessage || bi("导入失败", "Import failed"));
+    } finally {
+      setImporting(false);
+    }
+  }
+
   function filterPool() {
     const values = targetForm.getFieldsValue(true);
     const criteria = criteriaFrom(values);
     const hasTarget = Object.values(criteria).some(values => values.length);
+    const country = criteria.markets.length === 1
+      ? MARKETS.find(pair => pair.some(name => name.toLowerCase() === criteria.markets[0].toLowerCase()))?.[0]
+      : undefined;
+    if (country) criteria.markets = [country];
     const keyword = values.poolKeyword?.trim();
     if (!hasTarget && !keyword && !values.poolStatus) {
       setSearchNotice({ type: "info", message: bi("请填写至少一项筛选条件。", "Enter at least one filter.") });
@@ -304,7 +327,7 @@ export default function ProspectsPage() {
     setQuery(current => ({
       page: 0, size: current.size, criteria: hasTarget ? criteria : undefined,
       matchesOnly: hasTarget, allCriteria: hasTarget && Boolean(values.allCriteria),
-      keyword, status: values.poolStatus,
+      keyword, country, status: values.poolStatus,
     }));
   }
 
@@ -425,15 +448,19 @@ export default function ProspectsPage() {
       <Button type="link" className="plain-link prospect-company" onClick={() => openDetails(row)}>{value}</Button>
       {row.domain && <div><Text type="secondary">{row.domain}</Text></div>}
     </div> },
-    { title: bi("市场", "Market"), dataIndex: "country", width: "24%", render: (value, row) => <div>
+    { title: bi("市场", "Market"), dataIndex: "country", width: "18%", render: (value, row) => <div>
       {value}
       {row.customerType && <div><Text type="secondary">{row.customerType}</Text></div>}
     </div> },
-    { title: bi("目标匹配度", "Target fit"), key: "fit", width: "19%", render: (_, row) => row.targetFit
+    { title: bi("联系信息", "Contact details"), key: "location", width: "26%", render: (_, row) => <div>
+      {row.email ? <Text copyable>{row.email}</Text> : "—"}
+      {row.companyAddress && <div><Text type="secondary">{row.companyAddress}</Text></div>}
+    </div> },
+    { title: bi("目标匹配度", "Target fit"), key: "fit", width: "14%", render: (_, row) => row.targetFit
       ? <Button type="link" className="plain-link fit-score" onClick={() => openDetails(row)}
         aria-label={bi(`查看 ${row.companyName} 的匹配依据`, `View target fit for ${row.companyName}`)}>{row.targetFit.score}/100</Button>
       : <Text type="secondary">—</Text> },
-    { title: bi("阶段", "Stage"), dataIndex: "status", width: "17%", render: value => statusTag(value, STAGES, bi) },
+    { title: bi("阶段", "Stage"), dataIndex: "status", width: "12%", render: value => statusTag(value, STAGES, bi) },
   ];
 
   const emailColumns = [
@@ -463,14 +490,17 @@ export default function ProspectsPage() {
           : Promise.resolve();
       },
     }]}>
-      <Input placeholder={example} allowClear />
+      {criterion === "market" ? <AutoComplete allowClear placeholder={example}
+        options={MARKETS.map(([value, cn]) => ({ value, label: bi(cn + " · " + value, value) }))}
+        filterOption={(input, option) => option.label.toLowerCase().includes(input.toLowerCase())}
+        onSelect={value => { targetForm.setFieldValue("markets", value); filterPool(); }}
+      /> : <Input placeholder={example} allowClear />}
     </Form.Item>;
   }
 
   const poolTab = <>
     <Card className="discovery-card" title={bi("设置目标客户", "Set your target customer")}>
-      {provider && !provider.braveConfigured && <Alert className="section-notice" type="info" showIcon
-        message={bi("配置 Brave Search 后可搜索新公司。", "Configure Brave Search to discover new companies.")} />}
+
       <Form form={targetForm} layout="vertical" initialValues={{ jobTitles: DEFAULT_TITLES, resultLimit: 10, autoEnrich: true }}
         onFinish={findProspects}>
         <div className="discovery-grid">
@@ -479,9 +509,9 @@ export default function ProspectsPage() {
           {targetInput("product", bi("例如 linen, denim", "e.g. linen, denim"))}
         </div>
         <div className="discovery-actions">
-          <Button type="primary" htmlType="submit" icon={<SearchOutlined aria-hidden="true" />} loading={discovering}
-            disabled={!provider?.braveConfigured}>{bi("找潜客", "Find prospects")}</Button>
-          <Button icon={<FilterOutlined aria-hidden="true" />} disabled={discovering} onClick={async () => {
+          <Button type={provider?.braveConfigured ? "primary" : "default"} htmlType="submit" icon={<SearchOutlined aria-hidden="true" />} loading={discovering}
+            disabled={!provider?.braveConfigured} title={bi("需要配置 Brave Search", "Requires Brave Search")}>{bi("在线找潜客", "Find online")}</Button>
+          <Button type={provider?.braveConfigured ? "default" : "primary"} icon={<FilterOutlined aria-hidden="true" />} disabled={discovering} onClick={async () => {
             try {
               await targetForm.validateFields(Object.values(FIT_FIELDS));
               filterPool();
@@ -489,6 +519,11 @@ export default function ProspectsPage() {
               if (!error.errorFields) throw error;
             }
           }}>{bi("筛选已有潜客", "Filter saved prospects")}</Button>
+          <Popconfirm title={bi("导入 10 个国家的 23 家纺织企业？", "Import 23 textile businesses from 10 countries?")}
+            description={bi("保留已有记录，不发送邮件。", "Keep existing records. No emails will be sent.")}
+            onConfirm={importDirectory}>
+            <Button loading={importing}>{bi("导入纺织客户", "Import textile directory")}</Button>
+          </Popconfirm>
         </div>
         <Collapse ghost className="advanced-options" items={[{
           key: "advanced",
@@ -546,7 +581,7 @@ export default function ProspectsPage() {
       {poolError && <Alert className="section-notice" showIcon type="error"
         message={bi("无法加载潜客，请刷新重试。", "Unable to load prospects. Refresh to try again.")} />}
       <Table rowKey="id" loading={poolLoading} columns={poolColumns} dataSource={prospects.content}
-        scroll={{ x: 480 }} locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={hasFilters
+        scroll={{ x: 850 }} locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={hasFilters
           ? bi("没有命中当前条件的公司，可以调整关键词。", "No companies match these filters. Try changing the terms.")
           : bi("潜客池还没有公司。", "No companies in the prospect pool yet.")} /> }}
         pagination={{
@@ -587,9 +622,6 @@ export default function ProspectsPage() {
     {providerError && <Alert className="section-notice" showIcon type="error"
       message={bi("无法读取服务状态，请刷新重试。", "Unable to load service status. Refresh to try again.")} />}
     <Tabs activeKey={activeTab} onChange={setActiveTab} items={[
-      { key: "directory", label: bi("纺织客户库", "Textile directory"), children:
-        <iframe title={bi("纺织客户库", "Textile directory")} src={zh ? "/directory.html" : "/directory.html?lang=en"}
-          style={{ width: "100%", height: "85vh", border: 0 }} /> },
       { key: "pool", label: bi("潜客", "Prospects"), children: poolTab },
       { key: "email", label: bi("邮件与回复", "Email & replies"), children: mailTab },
     ]} />
@@ -633,7 +665,7 @@ export default function ProspectsPage() {
           { key: "companyCountry", label: bi("公司所在国家", "Company country"), children: detail.companyCountry || "—" },
           { key: "companyAddress", label: bi("公司地址", "Business address"), children: detail.companyAddress || "—" },
           { key: "locationSource", label: bi("地址来源", "Location source"), children: [detail.locationSource, detail.locationCheckedAt && new Date(detail.locationCheckedAt).toLocaleString()].filter(Boolean).join(" · ") || "—" },
-          { key: "email", label: bi("邮箱", "Email"), children: detail.email || "—" },
+          { key: "email", label: bi("邮箱", "Email"), children: <>{detail.email || "—"} {detail.emailStatus === "public_unverified" && <Tag>{bi("公开邮箱，未验证", "Public, unverified")}</Tag>}</> },
           { key: "time", label: bi("最近联系", "Last contacted"), children: prettyTime(detail.lastContactedAt, locale) },
         ]} />
         {canContact && !detail.email && !provider?.apolloConfigured && <Alert className="inline-notice" type="info" showIcon

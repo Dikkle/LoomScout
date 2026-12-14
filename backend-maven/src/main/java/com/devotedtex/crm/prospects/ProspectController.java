@@ -11,12 +11,21 @@ import java.util.Map;
 @RequestMapping("/api/prospects")
 public class ProspectController {
     private static final String LOCAL_OPERATOR = "local";
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
     private final ProspectService service;
     private final ProspectDiscoveryService discovery;
     private final ProspectMailService mail;
     private final ProspectLlmService llm;
 
-    public ProspectController(ProspectService service,ProspectDiscoveryService discovery,ProspectMailService mail,ProspectLlmService llm){this.service=service;this.discovery=discovery;this.mail=mail;this.llm=llm;}
+    public ProspectController(org.springframework.jdbc.core.JdbcTemplate jdbc,ProspectService service,ProspectDiscoveryService discovery,ProspectMailService mail,ProspectLlmService llm){this.jdbc=jdbc;this.service=service;this.discovery=discovery;this.mail=mail;this.llm=llm;}
+
+    @PostMapping("/textile-directory")
+    @org.springframework.transaction.annotation.Transactional
+    public Map<String, Integer> importDirectory() throws java.io.IOException {
+        var resource = new org.springframework.core.io.ClassPathResource("textile-directory.sql");
+        String sql = resource.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        return Map.of("added", jdbc.update(sql));
+    }
 
     @GetMapping public Page<SalesProspect> list(@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size,
         @RequestParam(required=false) String keyword,@RequestParam(required=false) String country,@RequestParam(required=false) ProspectStatus status){return service.list(page,size,keyword,country,status);}

@@ -14,3 +14,5 @@ export const createProspectEmail = (id, payload) => http.post(`/api/prospects/${
 export const queueProspectEmail = (id) => http.post(`/api/prospects/emails/${id}/queue`).then((r) => r.data);
 export const listProspectEmails = (params = {}) => http.get("/api/prospects/emails", { params }).then((r) => r.data);
 export const syncProspectInbox = () => http.post("/api/prospects/inbox/sync").then((r) => r.data);
+
+export const importTextileDirectory = () => http.post("/api/prospects/textile-directory").then(r => r.data);
