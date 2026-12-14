@@ -102,6 +102,11 @@ public class ProspectDiscoveryService {
         }else{prospect.setEmail(email);prospect.setEmailStatus(nullIfBlank(person.path("email_status").asText()));}
         prospect.setLinkedinUrl(nullIfBlank(person.path("linkedin_url").asText()));
         JsonNode organization=person.path("organization");
+        String address = nullIfBlank(limit(organization.path("raw_address").asText(""), 600));
+        String country = nullIfBlank(limit(organization.path("country").asText(""), 120));
+        if (address != null || country != null) {
+            prospect.recordLocation(address, country, "Apollo organization");
+        }
         if(isBlank(prospect.getCompanyName()))prospect.setCompanyName(first(organization.path("name").asText(),prospect.getCompanyName()));
         prospect.setScore(ProspectScoring.score(prospect));
         prospect.setStatus(ProspectScoring.isReady(prospect)?ProspectStatus.READY:ProspectStatus.QUALIFIED);

@@ -42,6 +42,23 @@ public class SalesProspect {
     public String getCompanyName(){return companyName;} public void setCompanyName(String v){companyName=v;}
     public String getDomain(){return domain;} public void setDomain(String v){domain=v;}
     public String getWebsite(){return website;} public void setWebsite(String v){website=v;}
+    @Column(name="company_address",length=600) @Size(max=600) private String companyAddress;
+    @Column(name="company_country",length=120) @Size(max=120) private String companyCountry;
+    @Column(name="location_source",length=100) private String locationSource;
+    @Column(name="location_checked_at") private Instant locationCheckedAt;
+
+    public String getCompanyAddress(){return companyAddress;}
+    public String getCompanyCountry(){return companyCountry;}
+    public String getLocationSource(){return locationSource;}
+    public Instant getLocationCheckedAt(){return locationCheckedAt;}
+
+    void recordLocation(String address, String country, String source) {
+        this.companyAddress = address;
+        this.companyCountry = country;
+        this.locationSource = source;
+        this.locationCheckedAt = Instant.now();
+    }
+
     public String getCountry(){return country;} public void setCountry(String v){country=v;}
     public String getCustomerType(){return customerType;} public void setCustomerType(String v){customerType=v;}
     public String getContactName(){return contactName;} public void setContactName(String v){contactName=v;}

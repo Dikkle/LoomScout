@@ -627,6 +627,9 @@ export default function ProspectsPage() {
           { key: "stage", label: bi("阶段", "Stage"), children: statusTag(detail.status, STAGES, bi) },
           { key: "market", label: bi("市场", "Market"), children: [detail.country, detail.customerType].filter(Boolean).join(" · ") },
           { key: "contact", label: bi("联系人", "Contact"), children: [detail.contactName, detail.contactTitle].filter(Boolean).join(" · ") || "—" },
+          { key: "companyCountry", label: bi("公司所在国家", "Company country"), children: detail.companyCountry || "—" },
+          { key: "companyAddress", label: bi("公司地址", "Business address"), children: detail.companyAddress || "—" },
+          { key: "locationSource", label: bi("地址来源", "Location source"), children: [detail.locationSource, detail.locationCheckedAt && new Date(detail.locationCheckedAt).toLocaleString()].filter(Boolean).join(" · ") || "—" },
           { key: "email", label: bi("邮箱", "Email"), children: detail.email || "—" },
           { key: "time", label: bi("最近联系", "Last contacted"), children: prettyTime(detail.lastContactedAt, locale) },
         ]} />
