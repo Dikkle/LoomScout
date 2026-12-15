@@ -53,6 +53,11 @@ public class SalesProspect {
     public String getSourceType(){return sourceType;} public void setSourceType(String v){sourceType=v;}
     public String getSourceUrl(){return sourceUrl;} public void setSourceUrl(String v){sourceUrl=v;}
     public String getEvidence(){return evidence;} public void setEvidence(String v){evidence=v;}
+    private static final ProspectTargetFit DEFAULT_TARGET = new ProspectTargetFit(
+        new ProspectTargetFit.Criteria(java.util.List.of("apparel brand"), java.util.List.of("United States"), java.util.List.of("linen")));
+    public ProspectTargetFit.Assessment getDefaultFit(){return DEFAULT_TARGET.assess(this);}
+    public int getReadiness(){return ProspectScoring.score(this);}
+    public boolean isOutreachReady(){return ProspectScoring.isReady(this);}
     public int getScore(){return score;} public void setScore(int v){score=v;}
     public ProspectStatus getStatus(){return status;} public void setStatus(ProspectStatus v){status=v;}
     public Instant getLastContactedAt(){return lastContactedAt;} public void setLastContactedAt(Instant v){lastContactedAt=v;}

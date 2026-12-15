@@ -12,7 +12,7 @@ final class ProspectTargetFit {
                     @Size(max = 8) List<@Size(max = 100) String> markets,
                     @Size(max = 8) List<@Size(max = 100) String> products) {}
 
-    record Check(String criterion, List<String> targets, List<String> mentions, String evidence) {}
+    record Check(String criterion, List<String> targets, List<String> mentions, String evidence, boolean stopped) {}
     record Assessment(int score, int matched, int total, List<Check> checks) {}
     record RankedProspect(SalesProspect prospect, Assessment targetFit) {}
 
@@ -54,20 +54,43 @@ final class ProspectTargetFit {
         return Pattern.compile(expression, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     }
 
+    private static final Pattern STOP = Pattern.compile(
+        "(?iu)\\b(?:(?:stopped|ceased|discontinued|quit|no longer|not|never|doesn't|does not|don't|do not)\\s+(?:buy|order|purchas|sourc|us)(?:e|es|s|ing)?|discontinued|no longer needs?)\\b|(?:停止|不再|暂停|取消|不)(?:采购|订购|购买|使用|需要)");
+
+    private static boolean negative(String text, Pattern product) {
+        for (String clause : text.split("[.;!?。；！？]|(?i)\\b(?:but|however|instead)\\b|但是|改为")) {
+            var stop = STOP.matcher(clause);
+            while (stop.find()) {
+                String tail = clause.substring(stop.end()).strip();
+                if (product.matcher(tail).find() || tail.matches("(?i)(?:it|(?:the |this |that )?(?:fabric|material|product))?") ||
+                    tail.matches("(?:该|这种|此)(?:面料|产品)") ||
+                    (product.matcher(clause.substring(0,stop.start())).find() &&
+                     stop.group().matches("(?i)discontinued|停止采购|不再采购") && tail.isBlank())) return true;
+            }
+        }
+        return false;
+    }
+
     private record Criterion(String key, List<String> targets, List<Pattern> patterns) {
         Check check(String evidence) {
             List<String> mentions = new ArrayList<>();
             String excerpt = "";
+            boolean stopped = false;
             for (int i = 0; i < patterns.size(); i++) {
                 var match = patterns.get(i).matcher(evidence);
                 if (match.find()) {
+                    if ("product".equals(key) && negative(evidence, patterns.get(i))) {
+                        stopped = true;
+                        excerpt = evidence;
+                        continue;
+                    }
                     mentions.add(targets.get(i));
                     if (excerpt.isEmpty()) {
                         excerpt = evidence.substring(Math.max(0, match.start() - 80), Math.min(evidence.length(), match.end() + 120)).strip();
                     }
                 }
             }
-            return new Check(key, targets, mentions, excerpt);
+            return new Check(key, targets, mentions, excerpt, stopped);
         }
     }
 }

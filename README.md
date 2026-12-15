@@ -54,3 +54,4 @@ npm --prefix frontend run build -- --configLoader runner
 [Excel 数据库](data/LoomScout-Real.xlsx) 收录 10 个国家的 23 家企业或门店。来源见每行官网链接。地址为公开营业地点，企业分类为整理摘要，未验证采购意向、邮箱可投递性或营销许可。
 
 使用独立空库启动本分支，Flyway V4 会写入潜客池。已有相同域名或邮箱的记录会跳过。无需导入 Excel，修改 Excel 不会自动同步。此版本不创建邮件或发送任务。输入国家后选择「筛选已有潜客」即可使用本地数据。
+本分支默认按 United Kingdom、fabrics、linen 排名，单独显示联络准备度。V5 为未联系且无邮件记录的 The Cloth Shop 创建一封课堂草稿，不会自动入队或发信。请使用独立的数据目录。

@@ -120,6 +120,11 @@ try {
     $deadline = [DateTime]::UtcNow.AddSeconds(20)
     while (-not (CanConnect $DatabasePort) -and -not $database.HasExited -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 300 }
     if ($database.HasExited -or -not (CanConnect $DatabasePort)) { throw 'PostgreSQL startup failed. See postgres-error.log.' }
+    do {
+        & (Join-Path $pgBin 'pg_isready.exe') -h 127.0.0.1 -p $DatabasePort -U loomscout -d postgres -q
+        if ($LASTEXITCODE -eq 0) {break}
+        Start-Sleep -Milliseconds 500
+    } while ([DateTime]::UtcNow -lt $deadline.AddSeconds(60))
     $existing = & (Join-Path $pgBin 'psql.exe') -h 127.0.0.1 -p $DatabasePort -U loomscout -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='loomscout'"
     if ($LASTEXITCODE -ne 0) { throw 'Unable to query local PostgreSQL.' }
     if (($existing -join '') -notmatch '^\s*1\s*$') {
