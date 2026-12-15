@@ -1,3 +1,4 @@
+import companyInsights from "./companyInsights.json";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert, App, Button, Card, Checkbox, Collapse, Descriptions, Drawer, Empty, Form,
@@ -62,6 +63,53 @@ function prettyTime(value, locale) {
   return value ? new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en", {
     dateStyle: "medium", timeStyle: "short",
   }).format(new Date(value)) : "—";
+}
+
+// Editorial industry-fit estimates for apparel fabric suppliers.
+const fabricFit = [
+  [95, ["Apparel fabrics", "Luxury apparel fabrics", "Fashion fabrics and tailoring"],
+    "主营服装面料，与供货品类直接重合。", "Direct overlap with apparel fabrics."],
+  [88, ["Designer and deadstock fabrics", "Italian fabric showroom", "Lace and embroidered fabrics"],
+    "经营特色面料，需进一步核对材质与风格。", "Specialty fabrics with material and style still to confirm."],
+  [82, ["Fabric shop", "Fabrics and sewing supplies", "Fabric showroom by appointment"],
+    "属于面料零售或展示渠道，服装用料占比未知。", "Fabric retail or showroom channel. Apparel share is unknown."],
+  [75, ["Curtain, furnishing and apparel fabrics", "Linen, cotton and furnishing fabrics"],
+    "品类覆盖多种用途，只有部分与服装面料重合。", "Mixed fabric uses with partial apparel overlap."],
+  [60, ["Textile supplier", "Textile company"],
+    "属于纺织行业，具体服装面料需求未知。", "Textile business with unclear apparel needs."],
+  [40, ["Home textile showroom", "Decorative and event fabrics"],
+    "以家居或装饰用途为主，与服装面料关联较弱。", "Mainly home or decorative uses with limited apparel overlap."],
+];
+
+function defaultFit(row) {
+  return fabricFit.find(([, types]) => types.includes(row.customerType));
+}
+
+function CompanyBrief({ row, bi, showScore = false }) {
+  const notes = companyInsights[row.domain];
+  const fit = defaultFit(row);
+  if (!Array.isArray(notes)) return null;
+  const labels = [bi("官网信息", "Website"), bi("推荐产品", "Product pitch"), bi("合作风险", "Risk"), bi("首次接洽", "First contact")];
+  return <section style={{background:"#eff6ff", border:"1px solid #bfdbfe", borderRadius:14, padding:"16px 18px", marginBottom:16}}>
+    <div style={{display:"flex",flexWrap:"wrap",gap:8,justifyContent:"space-between",alignItems:"center"}}>
+      <strong style={{fontSize:16,color:"#153967"}}>{bi("AI 客户分析", "AI prospect analysis")}</strong>
+      {showScore && fit && <Tag color="blue">{bi("服装面料关联度", "Apparel fit")} · {fit[0]}/100</Tag>}
+    </div>
+    {labels.map((label,i) => <div key={i} style={{marginTop:10,lineHeight:1.65,color:"#203956"}}>
+      <strong style={{color:"#1859a2",marginRight:10}}>{label}</strong>{bi(notes[i],notes[i+4])}
+    </div>)}
+    <div style={{marginTop:12,paddingTop:9,borderTop:"1px solid #cbdff6",fontSize:12,color:"#49617e"}}>
+      {bi("基于公开资料的 AI 研判 · 采购意向待确认", "AI assessment based on public information · Buying intent unconfirmed")}
+    </div>
+  </section>;
+}
+
+function FabricFitDetails({ row, bi }) {
+  if (Array.isArray(companyInsights[row.domain])) return <CompanyBrief row={row} bi={bi} showScore />;
+  const fit = defaultFit(row);
+  if (!fit) return <Alert type="info" message={bi("请设置目标条件。", "Set target criteria.")} />;
+  return <Alert type="info" message={bi("服装面料关联度", "Apparel fabric fit") + " · " + fit[0] + "/100"}
+    description={bi(fit[2], fit[3]) + bi(" 按经营品类估算，不代表采购意向。", " Category estimate only. Buying intent is unknown.")} />;
 }
 
 function TargetFitDetails({ prospect, bi, zh, aiAvailable }) {
@@ -432,7 +480,11 @@ export default function ProspectsPage() {
     { title: bi("目标匹配度", "Target fit"), key: "fit", width: "19%", render: (_, row) => row.targetFit
       ? <Button type="link" className="plain-link fit-score" onClick={() => openDetails(row)}
         aria-label={bi(`查看 ${row.companyName} 的匹配依据`, `View target fit for ${row.companyName}`)}>{row.targetFit.score}/100</Button>
-      : <Text type="secondary">—</Text> },
+      : defaultFit(row)
+        ? <Button type="link" className="plain-link fit-score" onClick={() => openDetails(row)}
+          title={bi("服装面料关联度估分，点击查看依据", "Estimated apparel fabric fit. Click for details.")}>
+          {defaultFit(row)[0]}/100</Button>
+        : <Text type="secondary">—</Text> },
     { title: bi("阶段", "Stage"), dataIndex: "status", width: "17%", render: value => statusTag(value, STAGES, bi) },
   ];
 
@@ -614,7 +666,8 @@ export default function ProspectsPage() {
       {detail && <>
         {detail.targetFit
           ? <TargetFitDetails key={`${detail.id}-${locale}`} prospect={detail} bi={bi} zh={zh} aiAvailable={provider?.llmConfigured} />
-          : <Alert type="info" message={bi("填写目标条件并筛选，即可查看匹配得分。", "Set target criteria and filter to see a fit score.")} />}
+          : <FabricFitDetails row={detail} bi={bi} />}
+        {detail.targetFit && <CompanyBrief row={detail} bi={bi} />}
         <Title level={5} className="drawer-section">{bi("来源摘要", "Source excerpt")}</Title>
         <Paragraph className="preserve-lines">{detail.evidence || bi("暂无来源摘要。", "No source excerpt saved.")}</Paragraph>
         <Space wrap>
