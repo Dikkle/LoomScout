@@ -54,15 +54,20 @@ public class ProspectMailService {
         SalesProspect p=prospects.findById(prospectId).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"潜客不存在"));
         if(isBlank(p.getEmail()))throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"该潜客没有可用邮箱");
         if(suppressions.existsByEmailIgnoreCase(p.getEmail()))throw new ResponseStatusException(HttpStatus.CONFLICT,"该邮箱已进入禁止发送名单");
+        if(queue) checkReady(p);
         if(queue&&!smtpConfigured())throw new ResponseStatusException(HttpStatus.CONFLICT,"请先在 .env 完成发件邮箱和实体地址配置");
         OutreachMessage row=new OutreachMessage();row.setProspectId(prospectId);row.setDirection(OutreachMessage.Direction.OUTBOUND);row.setStatus(queue?OutreachMessage.Status.QUEUED:OutreachMessage.Status.DRAFT);
         row.setSenderEmail(fromEmail);row.setRecipientEmail(p.getEmail());row.setSubject(required(subject,"邮件主题不能为空",500));row.setBody(required(body,"邮件正文不能为空",20000));row.setCreatedBy(username);
         row=messages.save(row);audit.record("PROSPECT",queue?"EMAIL_QUEUED":"EMAIL_DRAFTED","OUTREACH_MESSAGE",row.getId(),Map.of("prospectId",prospectId,"to",p.getEmail()),username);return row;
     }
+    private static void checkReady(SalesProspect p) {
+        if(!ProspectScoring.isReady(p)) throw new ResponseStatusException(HttpStatus.CONFLICT,"联络准备度须达到70分、有邮箱且未禁止联系");
+    }
     public synchronized OutreachMessage queue(Long id,String username){
         if(!smtpConfigured())throw new ResponseStatusException(HttpStatus.CONFLICT,"请先在 .env 完成发件邮箱和实体地址配置");
         OutreachMessage row=require(id);if(row.getDirection()!=OutreachMessage.Direction.OUTBOUND||!(row.getStatus()==OutreachMessage.Status.DRAFT||row.getStatus()==OutreachMessage.Status.FAILED))throw new ResponseStatusException(HttpStatus.CONFLICT,"只有草稿或失败邮件可以重新排队");
         if(suppressions.existsByEmailIgnoreCase(row.getRecipientEmail()))throw new ResponseStatusException(HttpStatus.CONFLICT,"该邮箱已进入禁止发送名单");
+        checkReady(prospects.findById(row.getProspectId()).orElseThrow());
         row.setStatus(OutreachMessage.Status.QUEUED);row.setErrorMessage(null);row=messages.save(row);audit.record("PROSPECT","EMAIL_QUEUED","OUTREACH_MESSAGE",id,Map.of("to",row.getRecipientEmail()),username);return row;
     }
 
@@ -92,7 +97,7 @@ public class ProspectMailService {
 
     private void send(OutreachMessage row){
         SalesProspect p=prospects.findById(row.getProspectId()).orElse(null);
-        if(p==null||suppressions.existsByEmailIgnoreCase(row.getRecipientEmail())){row.setStatus(OutreachMessage.Status.FAILED);row.setErrorMessage("Prospect missing or email suppressed");messages.save(row);return;}
+        if(p==null||!ProspectScoring.isReady(p)||!row.getRecipientEmail().equalsIgnoreCase(p.getEmail())||suppressions.existsByEmailIgnoreCase(row.getRecipientEmail())){row.setStatus(OutreachMessage.Status.FAILED);row.setErrorMessage("Prospect missing or email suppressed");messages.save(row);return;}
         try{
             JavaMailSenderImpl sender=new JavaMailSenderImpl();sender.setHost(smtpHost);sender.setPort(smtpPort);sender.setUsername(smtpUsername);sender.setPassword(smtpPassword);sender.setDefaultEncoding(StandardCharsets.UTF_8.name());
             Properties props=sender.getJavaMailProperties();props.put("mail.smtp.auth",String.valueOf(!smtpUsername.isBlank()));props.put("mail.smtp.starttls.enable",String.valueOf(smtpTls));props.put("mail.smtp.ssl.enable",String.valueOf(smtpSsl));props.put("mail.smtp.connectiontimeout","10000");props.put("mail.smtp.timeout","20000");props.put("mail.smtp.writetimeout","20000");

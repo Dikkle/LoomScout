@@ -1,0 +1,302 @@
+{
+  "cedarloom.example": [
+    "纯亚麻衬衫与长裤",
+    "180 克亚麻色卡",
+    "草稿尚未发出，不能假设已收到样品",
+    "核对 12 色样卡及收样地址",
+    "Linen shirts and trousers",
+    "180 gsm linen cards",
+    "Draft only, no sample receipt confirmed",
+    "Check the 12 shades and address"
+  ],
+  "northweave.example": [
+    "有机棉府绸与亚麻混纺",
+    "两组布样",
+    "索样不等于订单",
+    "按回复核实每类 5 份",
+    "Organic poplin and linen blends",
+    "Two swatch sets",
+    "Sampling is not an order",
+    "Confirm five of each as requested"
+  ],
+  "ateliertissage.example": [
+    "羊毛开衫和棉针织",
+    "针织小样",
+    "梭织亚麻适配度低",
+    "确认针距",
+    "Wool cardigans and cotton knits",
+    "Knit samples",
+    "Woven linen is a weak fit",
+    "Check gauge"
+  ],
+  "ruhrdenim.example": [
+    "再生牛仔与赤耳丹宁",
+    "12 盎司牛仔",
+    "询价未成交",
+    "按回复核算 500 米报价",
+    "Recycled and selvedge denim",
+    "12 oz denim",
+    "Quote only",
+    "Price 500 metres as requested"
+  ],
+  "casafilati.example": [
+    "美利奴及混纺纱",
+    "亚麻混纺纱",
+    "纱线商未必采购成布",
+    "确认纱支",
+    "Merino and blended yarn",
+    "Linen yarn blend",
+    "Finished cloth may not fit",
+    "Ask about count"
+  ],
+  "indigomills.example": [
+    "棉衬衫布",
+    "棉麻平纹",
+    "缩水率未知",
+    "先问水洗标准",
+    "Cotton shirting",
+    "Plain cotton-linen",
+    "Unknown shrinkage",
+    "Ask about washing specs"
+  ],
+  "dhakaknit.example": [
+    "毛衣和针织棉",
+    "棉麻针织",
+    "弹性待测",
+    "核对回弹要求",
+    "Sweaters and cotton knits",
+    "Cotton-linen knit",
+    "Stretch untested",
+    "Check recovery"
+  ],
+  "anatoliatex.example": [
+    "毛巾与家纺",
+    "500 克毛圈布",
+    "回复是询价",
+    "准备 2000 件阶梯报价",
+    "Towels and home textiles",
+    "500 gsm terry",
+    "Enquiry only",
+    "Quote 2000 pieces"
+  ],
+  "shanghaisilk.example": [
+    "真丝与缎布",
+    "丝麻缎",
+    "光泽差异",
+    "先比较垂感",
+    "Silk and satin",
+    "Silk-linen satin",
+    "Sheen differences",
+    "Compare drape"
+  ],
+  "verdemoda.example": [
+    "棉基础款及亚麻衬衫",
+    "轻薄亚麻",
+    "未确认订单",
+    "询问下一季色系",
+    "Cotton basics and linen shirts",
+    "Light linen",
+    "Volume unknown",
+    "Ask about seasonal shades"
+  ],
+  "mapleloom.example": [
+    "床品与棉毯",
+    "宽幅亚麻",
+    "非服装渠道",
+    "确认床品幅宽",
+    "Bedding and throws",
+    "Wide linen",
+    "Home use",
+    "Check width"
+  ],
+  "southernwool.example": [
+    "羊毛及混纺",
+    "羊毛亚麻混纺",
+    "季节性",
+    "确认秋冬选样时间",
+    "Wool blends",
+    "Wool-linen",
+    "Seasonal",
+    "Check winter sampling dates"
+  ],
+  "dunelinen.example": [
+    "亚麻与棉针织贸易",
+    "亚麻样册",
+    "最终用途未知",
+    "询问终端客户品类",
+    "Linen and cotton trading",
+    "Linen cards",
+    "Unknown end use",
+    "Ask about end buyers"
+  ],
+  "polskadzianina.example": [
+    "针织服装",
+    "仅留档",
+    "已经退订",
+    "禁止联系",
+    "Knitwear",
+    "Archive only",
+    "Unsubscribed",
+    "Do not contact"
+  ],
+  "nordtricot.example": [
+    "羊毛针织与有机棉纱",
+    "棉麻纱",
+    "认证待核实",
+    "核对证书范围",
+    "Wool and cotton yarn",
+    "Cotton-linen yarn",
+    "Certification unclear",
+    "Check scope"
+  ],
+  "casatextil.example": [
+    "帆布和牛仔",
+    "厚棉帆布",
+    "渠道价差",
+    "核对整卷价格",
+    "Canvas and denim",
+    "Heavy canvas",
+    "Margin risk",
+    "Review roll pricing"
+  ],
+  "capeweavers.example": [
+    "棉麻混纺及衬衫布",
+    "混纺色卡",
+    "可能也是供应商",
+    "确认是否外采",
+    "Blended shirting",
+    "Blend cards",
+    "Supplier overlap",
+    "Check outside sourcing"
+  ],
+  "balifabric.example": [
+    "人造丝与亚麻混纺",
+    "粘亚麻",
+    "湿缩风险",
+    "提供洗后数据",
+    "Rayon and linen blends",
+    "Viscose-linen",
+    "Shrinkage risk",
+    "Share wash data"
+  ],
+  "colomblinen.example": [
+    "亚麻衬衫和连衣裙",
+    "两档亚麻",
+    "透度要求不同",
+    "区分两类成衣克重",
+    "Linen shirts and dresses",
+    "Two linen weights",
+    "Opacity varies",
+    "Split by garment"
+  ],
+  "pampatextiles.example": [
+    "针织棉与抓绒",
+    "棉汗布",
+    "克重未知",
+    "问补货周期",
+    "Jersey and fleece",
+    "Cotton jersey",
+    "Weight unknown",
+    "Ask about replenishment"
+  ],
+  "lagospattern.example": [
+    "蜡染及棉布",
+    "印花棉",
+    "图案授权",
+    "核对花型使用许可",
+    "Wax prints and cotton",
+    "Printed cotton",
+    "Design rights",
+    "Check licensing"
+  ],
+  "hanoisilk.example": [
+    "蕾丝和丝绸",
+    "仅留档",
+    "已停止采购并禁发",
+    "禁止联系",
+    "Lace and silk",
+    "Archive only",
+    "No longer sourcing",
+    "Do not contact"
+  ],
+  "lahorecotton.example": [
+    "原棉及棉纱",
+    "棉纱样",
+    "偏上游",
+    "确认采购环节",
+    "Raw cotton and yarn",
+    "Yarn samples",
+    "Upstream business",
+    "Check buying role"
+  ],
+  "portoknit.example": [
+    "横机织片与毛衣",
+    "混纺针织纱",
+    "针型限制",
+    "索取机型规格",
+    "Knit panels and sweaters",
+    "Blended yarn",
+    "Gauge limits",
+    "Check machine specs"
+  ],
+  "sakurafabric.example": [
+    "再生涤纶及功能针织",
+    "运动针织布",
+    "性能要求未知",
+    "确认测试标准",
+    "Recycled polyester and performance knits",
+    "Sports knit",
+    "Performance unknown",
+    "Confirm test standards"
+  ],
+  "seoultextile.example": [
+    "功能面料代理",
+    "技术针织样册",
+    "决策权未知",
+    "核对委托方要求",
+    "Technical sourcing agent",
+    "Performance samples",
+    "Authority unclear",
+    "Check client brief"
+  ],
+  "barcelonaloom.example": [
+    "亚麻床品及棉靠垫",
+    "床品布样",
+    "回复仅要求寄样",
+    "按回复复核办公室地址",
+    "Linen bedding and cushions",
+    "Bedding samples",
+    "Sample request only",
+    "Verify office address"
+  ],
+  "dutchfabric.example": [
+    "亚麻与再生棉分销",
+    "再生混纺",
+    "批次追溯",
+    "询问证明文件要求",
+    "Linen and recycled cotton",
+    "Recycled blend",
+    "Traceability",
+    "Ask about documentation"
+  ],
+  "aegeancotton.example": [
+    "衬衫棉布与密织棉",
+    "高密棉",
+    "与自产线重合",
+    "确认是否需补充产能",
+    "Shirting and percale",
+    "Dense cotton",
+    "Mill overlap",
+    "Check capacity gaps"
+  ],
+  "balticlinen.example": [
+    "亚麻布及混纺",
+    "差异化混纺",
+    "可能同业竞争",
+    "确认是否需要代工",
+    "Flax linen and blends",
+    "Special blends",
+    "Potential competitor",
+    "Ask about contract production"
+  ]
+}

@@ -1,3 +1,4 @@
+import companyInsights from "./companyInsights.json";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert, App, Button, Card, Checkbox, Collapse, Descriptions, Drawer, Empty, Form,
@@ -6,7 +7,7 @@ import {
 import { FilterOutlined, MailOutlined, ReloadOutlined, SearchOutlined, SyncOutlined } from "@ant-design/icons";
 import {
   createProspectEmail, discoverProspects, enrichProspect, explainProspectFit, generateProspectDraft,
-  getProspectProviderStatus, listProspectEmails, listProspects, queueProspectEmail, rankProspects,
+  getProspectProviderStatus, listProspectEmails, queueProspectEmail, rankProspects,
   setProspectStatus, suppressProspect, syncProspectInbox,
 } from "../api/prospects";
 import { useI18n } from "../i18n/I18nContext";
@@ -64,6 +65,38 @@ function prettyTime(value, locale) {
   }).format(new Date(value)) : "—";
 }
 
+function CompanyBrief({ row, bi }) {
+  const notes = companyInsights[row.domain];
+
+  if (!Array.isArray(notes)) return null;
+  const labels = [bi("模拟档案", "Demo profile"), bi("推荐产品", "Product pitch"), bi("合作风险", "Risk"), bi("下一步", "Next step")];
+  return <section style={{background:"#eff6ff", border:"1px solid #bfdbfe", borderRadius:14, padding:"16px 18px", marginBottom:16}}>
+    <div style={{display:"flex",flexWrap:"wrap",gap:8,justifyContent:"space-between",alignItems:"center"}}>
+      <strong style={{fontSize:16,color:"#153967"}}>{bi("AI 客户分析", "AI prospect analysis")}</strong>
+    </div>
+    {labels.map((label,i) => <div key={i} style={{marginTop:10,lineHeight:1.65,color:"#203956"}}>
+      <strong style={{color:"#1859a2",marginRight:10}}>{label}</strong>{bi(notes[i],notes[i+4])}
+    </div>)}
+    <div style={{marginTop:12,paddingTop:9,borderTop:"1px solid #cbdff6",fontSize:12,color:"#49617e"}}>
+      {bi("基于虚拟资料预生成 · 发信前请核对", "Pre-generated from fictional data · Review before sending")}
+    </div>
+  </section>;
+}
+
+
+function Readiness({ row, bi }) {
+  const missing = [[row.domain || row.website,"网站","website"],[row.customerType,"客户类型","industry"],[row.evidence,"来源摘要","evidence"],[row.country,"市场","market"],[row.contactName,"联系人","name"],[row.contactTitle,"职位","title"],[row.email,"邮箱","email"]]
+    .filter(([v]) => !v?.trim()).map(([,cn,en])=>bi(cn,en));
+  const blocked = ["UNSUBSCRIBED","INVALID","REJECTED"].includes(row.status);
+  return <div style={{marginBottom:14}}>
+    <strong>{bi("联络准备度","Outreach readiness")} · {row.readiness}/100</strong>{" "}
+    <Tag color={row.outreachReady?"green":"orange"}>{blocked ? bi("禁止联系","Do not contact") : row.outreachReady ? bi("达到门槛","Threshold met") : bi("待补充","Incomplete")}</Tag>
+    <div>{bi("至少 70 分且有邮箱，禁发名单优先。","Requires 70 points and an email. Suppressions take priority.")}</div>
+    {missing.length>0 && <div>{bi("缺失项 · ","Missing · ")}{missing.join(" / ")}</div>}
+    <Text type="secondary">{bi("网站 10 · 行业相关性 30 · 摘要 25 · 市场 10 · 联系人及职位 15 · 邮箱 10","Web 10 · Sector 30 · Evidence 25 · Market 10 · Contact and role 15 · Email 10")}</Text>
+  </div>;
+}
+
 function TargetFitDetails({ prospect, bi, zh, aiAvailable }) {
   const [summary, setSummary] = useState("");
   const [error, setError] = useState("");
@@ -88,15 +121,15 @@ function TargetFitDetails({ prospect, bi, zh, aiAvailable }) {
   return <section aria-label={bi("目标匹配依据", "Target fit evidence")}>
     <Title level={5} className="drawer-section">{bi("目标匹配依据", "Target fit evidence")} · {score}/100</Title>
     <Paragraph type="secondary">{bi(
-      `来源摘要提及 ${matched}/${total} 类目标关键词。请核对上下文，确认企业是否符合条件。`,
-      `The source excerpt mentions ${matched} of ${total} criteria. Check the context to confirm fit.`,
+      `来源摘要支持 ${matched}/${total} 类目标关键词。请核对上下文，确认企业是否符合条件。`,
+      `The source supports ${matched} of ${total} criteria. Check the context to confirm fit.`,
     )}</Paragraph>
     <ul className="fit-checks">
       {checks.map(check => <li key={check.criterion}>
         <div className="fit-check-heading">
           <Text strong>{labels[check.criterion]}</Text>
           <Tag color={check.mentions.length ? "blue" : "default"}>
-            {check.mentions.length ? bi("找到关键词", "Mention found") : bi("待核实", "To verify")}
+            {check.mentions.length ? bi("找到关键词", "Mention found") : check.stopped ? bi("已停购 · 0 分","Stopped · no credit") : bi("缺少依据 · 0 分","Missing · no credit")}
           </Tag>
         </div>
         <Text>{(check.mentions.length ? check.mentions : check.targets).join(" / ")}</Text>
@@ -250,13 +283,10 @@ export default function ProspectsPage() {
     try {
       const { page, size, keyword, status, criteria, matchesOnly, allCriteria } = next;
       const params = { page, size, keyword, status };
-      const data = criteria
-        ? await rankProspects(criteria, { ...params, matchesOnly, allCriteria })
-        : await listProspects(params);
+      const data = await rankProspects(criteria || {industries:["apparel brand"],markets:["United States"],products:["linen"]},
+        { ...params, matchesOnly: Boolean(criteria && matchesOnly), allCriteria: Boolean(criteria && allCriteria) });
       if (request !== poolRequest.current) return;
-      setProspects(criteria
-        ? { ...data, content: data.content.map(row => ({ ...row.prospect, targetFit: row.targetFit })) }
-        : data);
+      setProspects({ ...data, content: data.content.map(row => ({ ...row.prospect, targetFit: row.targetFit })) });
     } catch {
       if (request === poolRequest.current) setPoolError(true);
     } finally {
@@ -425,7 +455,7 @@ export default function ProspectsPage() {
       <Button type="link" className="plain-link prospect-company" onClick={() => openDetails(row)}>{value}</Button>
       {row.domain && <div><Text type="secondary">{row.domain}</Text></div>}
     </div> },
-    { title: bi("市场", "Market"), dataIndex: "country", width: "24%", render: (value, row) => <div>
+    { title: bi("市场", "Market"), dataIndex: "country", width: "21%", render: (value, row) => <div>
       {value}
       {row.customerType && <div><Text type="secondary">{row.customerType}</Text></div>}
     </div> },
@@ -433,6 +463,7 @@ export default function ProspectsPage() {
       ? <Button type="link" className="plain-link fit-score" onClick={() => openDetails(row)}
         aria-label={bi(`查看 ${row.companyName} 的匹配依据`, `View target fit for ${row.companyName}`)}>{row.targetFit.score}/100</Button>
       : <Text type="secondary">—</Text> },
+    { title: bi("联络准备度", "Readiness"), key: "readiness", width:"16%", render: (_,row) => <Tag color={row.outreachReady?"green":"orange"}>{row.readiness}/100</Tag> },
     { title: bi("阶段", "Stage"), dataIndex: "status", width: "17%", render: value => statusTag(value, STAGES, bi) },
   ];
 
@@ -545,8 +576,9 @@ export default function ProspectsPage() {
       </div>}
       {poolError && <Alert className="section-notice" showIcon type="error"
         message={bi("无法加载潜客，请刷新重试。", "Unable to load prospects. Refresh to try again.")} />}
+      {!query.criteria && <Paragraph type="secondary">{bi("模拟数据 · 默认目标为美国、服装品牌、亚麻。每项占三分之一，缺失或明确停购的产品不得分。","Demo · US / apparel brand / linen. Equal weights. Missing evidence and discontinued purchases receive no credit.")}</Paragraph>}
       <Table rowKey="id" loading={poolLoading} columns={poolColumns} dataSource={prospects.content}
-        scroll={{ x: 480 }} locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={hasFilters
+        scroll={{ x: 690 }} locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={hasFilters
           ? bi("没有命中当前条件的公司，可以调整关键词。", "No companies match these filters. Try changing the terms.")
           : bi("潜客池还没有公司。", "No companies in the prospect pool yet.")} /> }}
         pagination={{
@@ -612,6 +644,8 @@ export default function ProspectsPage() {
         </Popconfirm>}
       </Space>}>
       {detail && <>
+        <CompanyBrief row={detail} bi={bi} />
+        <Readiness row={detail} bi={bi} />
         {detail.targetFit
           ? <TargetFitDetails key={`${detail.id}-${locale}`} prospect={detail} bi={bi} zh={zh} aiAvailable={provider?.llmConfigured} />
           : <Alert type="info" message={bi("填写目标条件并筛选，即可查看匹配得分。", "Set target criteria and filter to see a fit score.")} />}
